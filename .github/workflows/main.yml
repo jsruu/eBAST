@@ -1,4 +1,4 @@
-name: Build eBAST APK
+name: Build eBAST Lite APK
 on:
   push:
   workflow_dispatch:
@@ -11,11 +11,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Terima lisensi Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-      - run: gradle assembleDebug --no-daemon
+      - name: Build APK
+        run: |
+          S=$(find . -name settings.gradle | head -1)
+          cd "$(dirname "$S")"
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: eBAST-apk
-          path: app/build/outputs/apk/debug/eBAST.apk
+          name: eBAST-Lite-apk
+          path: "**/build/outputs/apk/debug/eBAST-Lite.apk"
