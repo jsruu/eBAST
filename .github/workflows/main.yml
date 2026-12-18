@@ -11,6 +11,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Siapkan proyek
+        run: |
+          if [ -z "$(find . -name settings.gradle | head -1)" ]; then
+            Z=$(find . -iname '*.zip' | head -1)
+            echo "Zip ditemukan: $Z"
+            [ -n "$Z" ] && unzip -q "$Z" -d _proyek
+          fi
+          find . -name settings.gradle
       - name: Terima lisensi Android SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v4
